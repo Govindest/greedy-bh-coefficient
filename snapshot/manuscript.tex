@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Oh}{O_h}
+\title{A smaller leading coefficient for greedy $B_h$-sets}
+\author{Govind Ramanan}
+\date{Private draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each fixed integer $h\ge3$, the $n$th positive mark of the greedy $B_h$-set is at most
+\[
+ \frac{1-(h+1)2^{1-3h}}{(h-2)!(h+1)!}\,n^{2h-1}+O_h(n^{2h-2}).
+\]
+A ballot count restricts the sign words that can witness rejection. Comparing the first quarter of the ranks with the last half then excludes a further explicit family of witnesses.
+\end{abstract}
+
+\section{Definitions and result}
+A $B_h$-set is a set of nonnegative integers in which two $h$-multisets with equal sum must be identical. In particular, repetitions are allowed. Put $g_0=0$ and define $g_{n+1}$ to be the least integer greater than $g_n$ whose insertion in $\{g_0,\ldots,g_n\}$ preserves the property. The positive mark $g_n$ is O'Bryant's $\gamma_n(h)$~\cite{obryant}. The construction continues indefinitely. If the new integer $x$ occurs with different multiplicities in a collision, a positive multiple of $x$ is at most $h g_n$. If the multiplicities match, cancelling and padding with zeros gives a collision among the old marks. Thus every $x>h g_n$ is legal.
+
+For fixed $h$, the comparison bound in O'Bryant~\cite[Section 2]{obryant} has leading coefficient $1/(h!(h-1)!)$ at degree $2h-1$. Cilleruelo describes a classical bound of the same order and develops a different greedy construction for $B_h[g]$-sets~\cite{cilleruelo}. Bounds for the maximum size of a finite $B_h[g]$-set in a prescribed interval concern a different extremal problem~\cite{timmons}. To our knowledge, no published fixed-$h$ bound for this particular greedy sequence gives the coefficient below for $h\ge3$. The priority assessment remains provisional. The $h=2$ case has a separate machine-checked improvement of the cubic coefficient~\cite{sidon}.
+
+\begin{theorem}\label{thm:main}
+For each integer $h\ge3$, put $d=2h-1$ and
+\[
+ C_h=\frac{1}{(h-2)!(h+1)!},\qquad
+ D_h=\frac{(h-1)4^{-h}2^{-(h-1)}}{h!(h-1)!}.
+\]
+Then $g_n\le(C_h-D_h)n^d+\Oh(n^{d-1})$ as $n\to\infty$. In particular,
+\[
+ \limsup_{n\to\infty}\frac{g_n}{n^d}\le C_h-D_h<C_h,\qquad
+ \frac{D_h}{C_h}=(h+1)2^{1-3h}.
+\]
+For $h=3$ the coefficient is $21/512$. The implicit constant may depend on $h$. Since $C_h$ is $(h-1)/(h+1)$ times O'Bryant's comparison coefficient, $C_h-D_h$ also strictly improves that bound.
+\end{theorem}
+
+\section{Counting chronological witnesses}
+If $0<x\le g_n$ is absent, consider insertion after the last mark strictly smaller than $x$, which belongs to the prefix because $g_0=0$. The insertion fails by the least-choice rule. Cancel common copies of $x$ and pad both sides with zeros to obtain
+\begin{equation}\label{eq:witness}
+ t x = \sum_{i=1}^{h} g_{b_i}-\sum_{i=1}^{h-t} g_{a_i},\qquad 1\le t\le h ,
+\end{equation}
+where every mark on the right is smaller than $x$. Here $t>0$ because matching multiplicities of $x$ would give a collision in the old set. For the padding, if the original positive multiplicities of $x$ on the two sides are unequal, cancel the smaller multiplicity and add that many zeros to each side. The resulting equation has exactly the displayed numbers of old marks.
+
+Call a witness exceptional if it has fewer than $d$ distinct nonzero marks. This includes all $t\ge2$, and all $t=1$ witnesses with a repetition or a zero. For $k<d$ distinct nonzero marks, encode them by an ordered list of $k$ marks from the prefix together with their multiplicities on each side, each in $[0,h]$, and the integer $t$. This gives at most $(h+1)((n+1)(h+1)^2)^k$ codes, each producing at most one $x$. Including the at most $n+1$ accepted marks, the count of exceptions is bounded by
+\[
+ E(n)=\big(1+d(h+1)((h+1)^2)^{d-1}\big)(n+1)^{d-1}.
+\]
+This bound holds in every interval within the prefix.
+
+For a remaining witness, $t=1$ and the ordered support consists of $d$ positive marks $u_1<\cdots<u_d$. Its signs form a word with $h$ pluses and $h-1$ minuses. Writing $S_j$ for the $j$th prefix sum of signs and summing by parts gives
+\[
+ x=u_d-\sum_{j<d} S_j(u_{j+1}-u_j).
+\]
+Since a chronological witness has $x>u_d$, at least one prefix sum is negative. Reflect signs up to the first prefix of height $-1$. This gives a word with $h+1$ pluses and $h-2$ minuses, and its inverse reflects through the first prefix of height $1$, which exists since the terminal height is $3$. Thus $T=\binom{d}{h-2}$ words remain per support. The corresponding exact slot count is $B(n)=T\binom nd$. Every slot gives at most one rejected integer, so $g_n\le B(n)+E(n)$.
+
+For $r\le n$, the slots all of whose ranks are at most $r$ give values at most $h g_r$. Counting the interval above $h g_r$, whose length is $\max(0,g_n-hg_r)$, therefore gives
+\begin{equation}\label{eq:suffix}
+ g_n\le h g_r+B(n)-B(r)+E(n).
+\end{equation}
+This inequality also holds if the interval is empty, since $B(n)\ge B(r)$.
+
+\section{Removing a family of eligible sign words}
+Let $q=\lfloor n/4\rfloor$ and $r=\lfloor n/2\rfloor$. If $g_r\le(h-1)g_q$, the prefix bound and~\eqref{eq:suffix} give
+\begin{equation}\label{eq:low}
+ g_n\le B(n)-B(r)+E(n)+h(h-1)(B(q)+E(q)).
+\end{equation}
+Otherwise, select $h$ distinct early marks with ranks in $[1,q]$, and $h-1$ distinct late marks with ranks in $(r,n]$. Give the least early mark a minus sign and the other early marks plus signs. Choose any late mark to receive a plus sign and give all the other late marks minus signs. The first sign is negative, so the slot is among those counted by $T$. There is a late negative mark since $h\ge3$. It exceeds $g_r>(h-1)g_q$, which bounds the sum of all early positive marks. Consequently the signed value is smaller than the late positive mark and the slot cannot be a chronological witness. The two sets and the chosen late positive mark are recovered from the labelled support, so the number removed is exactly
+\[
+ D(n)=(h-1)\binom qh\binom{n-r}{h-1}.
+\]
+We obtain $g_n+D(n)\le B(n)+E(n)$.
+
+To compare the cases, for fixed $k\ge1$ the falling factorial identity gives $\binom{m}{k}=m^k/k!+O_k((m+1)^{k-1})$ for every nonnegative integer $m$. Rounding a real $un\in[0,n]$ to a neighbouring integer changes its $k$th power by $O_k((n+1)^{k-1})$, by factoring the difference of powers. Thus $B(n)$ has leading coefficient $T/d!=C_h$. Its evaluations at $q,r$ have leading coefficients $4^{-d}C_h,2^{-d}C_h$. The two binomial factors in $D(n)$ have leading coefficients $4^{-h}/h!$ and $2^{-(h-1)}/(h-1)!$ since $n-r=\lceil n/2\rceil$. Their product gives $D_h$ with remainder $\Oh((n+1)^{d-1})$. All the estimates above have errors of this same order after multiplying by the fixed factors in~\eqref{eq:low}.
+
+The coefficient in~\eqref{eq:low} is $C_h(1-2^{-d}+h(h-1)4^{-d})$. The inequality $h(h-1)<2^{d-2}$ starts at $6<8$, and the left side at most doubles while the right side quadruples. Therefore the fractional saving in~\eqref{eq:low} exceeds $(3/4)2^{-d}$. On the other hand,
+\[
+ D_h/C_h=(h+1)2^{1-3h}\le 2^{-d-1},
+\]
+because $h+1\le 2^{h-1}$. This latter inequality starts at equality for $h=3$ and follows by doubling. The maximum of the leading coefficients in the two cases is thus $C_h-D_h$, with a positive saving for every $h\ge3$. This proves Theorem~\ref{thm:main}.
+
+\section{Verification and contributions}
+The companion Lean sources work with the actual least-legal insertion recursion and natural-number interval counts. The eligibility count in Lean uses the complementary Dyck-word bijection, appending one minus sign. The verification script checks the finite bound, the limsup statement, and the quantified $O_h(n^{d-1})$ remainder in the Lean kernel. These theorems depend on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. See the companion \texttt{README.md} for the pinned toolchain and reproduction instructions.
+
+The MathLab investigation used OpenAI Codex and Anthropic Claude through Orca for mathematical development, Lean implementation, and review. Claude/Fable obtained the ballot coefficient in the collaboration and supplied the complementary Dyck-word equivalence used by Lean. Codex developed the chronological slot argument and its formal integration, including the early and late rank choices. Claude/Fable independently checked the mathematical argument, including the marked late choice and the factorial comparison. The author directed the investigation and controls release of this draft.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{obryant} K. O'Bryant, \emph{Bounds for greedy $B_h$-sets}, Electron. J. Combin. \textbf{32}(2) (2025), P2.39. \href{https://doi.org/10.37236/12977}{doi:10.37236/12977}.
+\bibitem{cilleruelo} J. Cilleruelo, \emph{A greedy algorithm for $B_h[g]$ sequences}, J. Combin. Theory Ser. A \textbf{150} (2017), 323--327. \href{https://arxiv.org/abs/1601.00928}{arXiv:1601.00928}.
+\bibitem{timmons} C. Timmons, \emph{Upper bounds for $B_h[g]$-sets with small $h$}, \href{https://arxiv.org/abs/1604.00661}{arXiv:1604.00661}, 2016.
+\bibitem{sidon} G. Ramanan, \emph{A strict cubic coefficient bound for the Mian--Chowla sequence}, Lean research artifact, \href{https://github.com/Govindest/erdos-340-cubic-bound/releases/tag/baseline-v1}{baseline-v1}. See its discussion of Jia's upper bound.
+\end{thebibliography}
+\end{document}
