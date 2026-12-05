@@ -1,0 +1,41 @@
+version: v0.4
+project:
+  name: "A fixed-order asymptotic upper bound for greedy B_h sequences"
+  description: >-
+    For each fixed integer h at least 3, the nth term of the greedy B_h
+    sequence is eventually bounded above by the difference of the ballot
+    and box coefficients times n raised to the degree, plus an error of
+    one lower degree with a nonnegative coefficient.
+  license: Apache-2.0
+  authors: [Govind Ramanan]
+  responsible_maintainers: [Govind Ramanan]
+classification:
+  arxiv: [math.NT, math.CO, math.LO]
+sources:
+  - title: "A smaller leading coefficient for greedy B_h-sets"
+    type: paper
+    authors: [Govind Ramanan]
+    id: https://github.com/Govindest/greedy-bh-coefficient/tree/3d6672d0ae5ad04c7e70cce24ab217bdca321c68
+    relationship: formalizes
+status:
+  scope: Fixed h at least 3 with a power-saving remainder.
+  sorry_count: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: [OpenAI Codex, Anthropic Claude]
+      framework: MathLab and Orca
+  notes: >-
+    Govind Ramanan directed and coordinated the AI-assisted research and
+    verification and is the responsible maintainer. The human project credit
+    records that contribution. Substantive proofs, Lean implementations and
+    verification involved AI agents as detailed in the README.
+review:
+  status: Verified locally by Lean.
+alignment:
+  namespace: GreedyBhPalomar
+  statements:
+    - lean: GreedyBhPalomar.fixed_order_bound
+      module: Solution
+      status: proved
