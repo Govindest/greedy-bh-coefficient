@@ -22,7 +22,7 @@ theorem rejection_witness {h x : ℕ} {A : Set ℕ}
   push Not at hbad
   obtain ⟨U,V,hU,hV,hmU,hmV,hs,hne⟩ := hbad
   wlog hle : V.count x ≤ U.count x generalizing U V
-  · exact this V U hV hU hmV hmU hs.symm (Ne.symm hne) (by omega)
+  · exact this V U hV hU hmV hmU hs.symm (Ne.symm hne) (le_of_lt (Nat.lt_of_not_ge hle))
   let old (S : Multiset ℕ) := S.filter (· ≠ x)
   have hsplit (S : Multiset ℕ) : Multiset.replicate (S.count x) x + old S = S := by
     rw [← Multiset.filter_eq']
@@ -56,18 +56,21 @@ theorem rejection_witness {h x : ℕ} {A : Set ℕ}
   let r := U.count x - V.count x
   have hr : r + V.count x = U.count x := Nat.sub_add_cancel hle
   have hcount : L.card + r = h := by
-    rw [hLc, ← hU, ← hcard U]
-    omega
+    rw [hLc, ← hU, ← hcard U, ← hr]
+    ac_rfl
   have heq : r*x + L.sum = R.sum := by
     rw [← hsum U, ← hsum V, ← hr, Nat.add_mul] at hs
-    simpa only [hLs,hRs] using (show r*x + (old U).sum = (old V).sum by omega)
+    rw [hLs, hRs]
+    apply Nat.add_left_cancel (n := V.count x * x)
+    simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hs
   have hpos : 0 < r := by
-    by_contra! hnonpos
-    have hz : r = 0 := by omega
+    apply Nat.pos_of_ne_zero
+    intro hz
     have hc : L.card = h := by simpa only [hz,add_zero] using hcount
     have hsame := hA L R hc hRc (hm U hmU) (hm V hmV) (by simpa [hz] using heq)
     have hold : old U = old V := add_left_cancel hsame
-    have hsamecount : U.count x = V.count x := by omega
+    have hsamecount : U.count x = V.count x := by
+      simpa only [hz, zero_add] using hr.symm
     apply hne
     rw [← hsplit U, ← hsplit V, hsamecount, hold]
   exact ⟨r,hpos,L,R,hcount,hRc,hm U hmU,hm V hmV,heq⟩
@@ -106,13 +109,15 @@ theorem isBh_insert_of_large {h : ℕ} (P : Prefix h) {x : ℕ} (hx : h * P.last
   have hupper : R.sum ≤ h * P.last := by
     simpa [hRc, nsmul_eq_mul] using
       (R.sum_le_card_nsmul P.last (fun a ha => P.le_last _ (hR a ha)))
-  have hlower := Nat.mul_le_mul_right x (show 1 ≤ r by omega)
+  have hlower := Nat.mul_le_mul_right x hr
   rw [Nat.one_mul] at hlower
-  omega
+  exact (not_lt_of_ge (le_trans hlower (le_trans
+    (Nat.le_add_right _ _) (hsum.symm ▸ hupper)))) hx
 
 theorem exists_next {h : ℕ} (P : Prefix h) :
     ∃ x, P.last < x ∧ IsBh h (insert x P.marks : Finset ℕ) :=
-  ⟨max P.last (h * P.last) + 1, by omega, isBh_insert_of_large P (by omega)⟩
+  ⟨max P.last (h * P.last) + 1, Nat.lt_succ_of_le (le_max_left _ _),
+    isBh_insert_of_large P (Nat.lt_succ_of_le (le_max_right _ _))⟩
 
 noncomputable def advance {h : ℕ} (P : Prefix h) : Prefix h := by
   classical
